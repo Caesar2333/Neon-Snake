@@ -1,4 +1,4 @@
-# Neon Snake（霓虹贪吃蛇）
+# Cyber Snake（赛博贪吃蛇）
 
 > 一个基于 Next.js 的现代响应式贪吃蛇游戏 — 4 套主题、中英双语、纯 TypeScript 游戏引擎。
 

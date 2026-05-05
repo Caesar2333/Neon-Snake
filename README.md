@@ -1,4 +1,4 @@
-# Neon Snake
+# Cyber Snake
 
 > A modern, responsive Snake arcade built with Next.js — 4 themes, bilingual i18n, and a pure-TS game engine.
 

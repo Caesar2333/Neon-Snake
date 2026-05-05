@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Neon Snake",
+  title: "Cyber Snake",
   description: "A modern responsive Snake game built with Next.js.",
 };
 

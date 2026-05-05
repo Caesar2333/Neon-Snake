@@ -2,7 +2,7 @@ export const translations = {
   en: {
     hero: {
       badge: "Modern Snake Arcade",
-      title: "Neon Snake",
+      title: "Cyber Snake",
       subtitle:
         "A fast arcade board with crisp controls, glowing food, and a local best score tuned for desktop and touch play.",
       startPlaying: "Start Playing",
@@ -62,7 +62,7 @@ export const translations = {
   zh: {
     hero: {
       badge: "现代贪吃蛇街机",
-      title: "霓虹贪吃蛇",
+      title: "赛博贪吃蛇",
       subtitle: "快速街机面板，精准控制，发光食物，本地最高分，专为桌面和触屏优化。",
       startPlaying: "开始游戏",
       howToPlay: "玩法说明",

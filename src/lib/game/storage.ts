@@ -1,4 +1,4 @@
-const HIGH_SCORE_KEY = "neon-snake-high-score";
+const HIGH_SCORE_KEY = "cyber-snake-high-score";
 
 export function readHighScore() {
   if (typeof window === "undefined") {
