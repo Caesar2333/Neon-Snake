@@ -11,7 +11,7 @@ export function GameCell({ kind, reducedMotion }: GameCellProps) {
   const isFood = kind === "food";
 
   return (
-    <div className="relative aspect-square rounded-[5px] bg-[var(--_grid-bg)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]">
+    <div className="relative aspect-square rounded-[5px] bg-[var(--_grid-bg)] shadow-[var(--_cell-border)]">
       {isSnake ? (
         <motion.div
           layout={!reducedMotion}

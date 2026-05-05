@@ -103,6 +103,8 @@ button:disabled {
   --_btn-hover-lift: translateY(-0.125rem);
   --_btn-active-press: scale(0.96);
   --_grid-bg: rgba(255, 255, 255, 0.035);
+  --_board-bg: rgba(0, 0, 0, 0.35);
+  --_cell-border: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   --_overlay-bg: rgba(0, 0, 0, 0.7);
   --_card-hover-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.35), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
   --_card-shadow: 0 0 0 1px rgba(190,242,100,0.06), 0 24px 80px rgba(0,0,0,0.35);
@@ -150,7 +152,9 @@ button:disabled {
   --_btn-radius: 999px;
   --_btn-hover-lift: none;
   --_btn-active-press: none;
-  --_grid-bg: rgba(0, 0, 0, 0.04);
+  --_grid-bg: rgba(0, 0, 0, 0.05);
+  --_board-bg: #ffffff;
+  --_cell-border: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
   --_overlay-bg: rgba(255, 255, 255, 0.85);
   --_card-hover-shadow: none;
   --_card-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.06);
@@ -198,7 +202,9 @@ button:disabled {
   --_btn-radius: 4px;
   --_btn-hover-lift: translateY(-0.125rem);
   --_btn-active-press: scale(0.96);
-  --_grid-bg: rgba(0, 0, 0, 0.06);
+  --_grid-bg: rgba(38, 37, 16, 0.07);
+  --_board-bg: #e6e5e0;
+  --_cell-border: inset 0 0 0 1px rgba(38, 37, 16, 0.06);
   --_overlay-bg: rgba(255, 255, 255, 0.85);
   --_card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   --_card-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -246,7 +252,9 @@ button:disabled {
   --_btn-radius: 0px;
   --_btn-hover-lift: none;
   --_btn-active-press: none;
-  --_grid-bg: rgba(20, 20, 19, 0.04);
+  --_grid-bg: rgba(20, 20, 19, 0.06);
+  --_board-bg: #f0eee6;
+  --_cell-border: inset 0 0 0 1px rgba(20, 20, 19, 0.06);
   --_overlay-bg: rgba(255, 255, 255, 0.85);
   --_card-hover-shadow: none;
   --_card-shadow: none;

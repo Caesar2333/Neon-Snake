@@ -42,7 +42,7 @@ export function GameBoard() {
 
   return (
     <div
-      className="mx-auto w-full max-w-[min(92vw,610px)] touch-none rounded-xl bg-black/35 p-2 shadow-board md:p-3"
+      className="mx-auto w-full max-w-[min(92vw,610px)] touch-none rounded-xl bg-[var(--_board-bg)] p-2 shadow-board md:p-3"
       {...swipeHandlers}
       aria-label="Snake game board"
     >
