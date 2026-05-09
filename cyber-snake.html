@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Snake — A Cyber-Cartoon Snake Arcade</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (THEME)
+   Terminal Green — Developer/Hacker Aesthetic
+   =========================================== */
+:root {
+  --bg: #0d1117; --bg-elevated: #161b22; --bg-card: #1c2128;
+  --green: #39d353; --green-dim: #1b5e20; --green-glow: rgba(57,211,83,0.25);
+  --text: #c9d1d9; --muted: #8b949e; --border: rgba(57,211,83,0.12);
+  --font: 'JetBrains Mono', monospace;
+  --title-size: clamp(2rem, 6vw, 4.5rem);
+  --h2-size: clamp(1.25rem, 3.5vw, 2.25rem);
+  --h3-size: clamp(1rem, 2.2vw, 1.5rem);
+  --body-size: clamp(0.75rem, 1.4vw, 1rem);
+  --small-size: clamp(0.65rem, 1vw, 0.8rem);
+  --slide-padding: clamp(1.5rem, 4vw, 4rem);
+  --content-gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+/* ===========================================
+   VIEWPORT FITTING (from viewport-base.css)
+   =========================================== */
+html, body { height: 100%; overflow-x: hidden; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+.slide {
+  width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
+  scroll-snap-align: start; display: flex; flex-direction: column; position: relative;
+}
+.slide-content {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  max-height: 100%; overflow: hidden; padding: var(--slide-padding);
+}
+img { max-width: 100%; max-height: min(50vh, 400px); object-fit: contain; }
+@media (max-height: 700px) {
+  :root { --slide-padding: clamp(0.75rem, 3vw, 2rem); --title-size: clamp(1.5rem, 5vw, 2.8rem); --h2-size: clamp(1rem, 3vw, 1.6rem); }
+}
+@media (max-height: 600px) {
+  :root { --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem); --title-size: clamp(1.25rem, 4vw, 2.2rem); --body-size: clamp(0.65rem, 1.2vw, 0.85rem); }
+  .nav-dots, .keyboard-hint { display: none; }
+}
+@media (max-height: 500px) {
+  :root { --slide-padding: clamp(0.4rem, 2vw, 1rem); --title-size: clamp(1rem, 3.5vw, 1.5rem); }
+}
+
+/* ===========================================
+   BASE STYLES — Terminal Green
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--font); font-weight: 400; font-size: var(--body-size);
+}
+/* Scan lines */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(57,211,83,0.015) 2px, rgba(57,211,83,0.015) 4px);
+}
+/* Grid BG helper */
+.grid-bg {
+  position: absolute; inset: 0; opacity: 0.04;
+  background-image: linear-gradient(rgba(57,211,83,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(57,211,83,0.3) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* Glow accent */
+.glow-accent {
+  position: absolute; width: 250px; height: 250px; border-radius: 50%;
+  background: var(--green); filter: blur(100px); opacity: 0.05;
+}
+/* Typography */
+h1 { font-family: var(--font); font-weight: 700; font-size: var(--title-size); line-height: 1.1; color: var(--green); }
+h2 { font-family: var(--font); font-weight: 700; font-size: var(--h2-size); line-height: 1.2; color: var(--green); }
+h3 { font-family: var(--font); font-weight: 500; font-size: var(--h3-size); line-height: 1.3; color: var(--text); }
+.prompt { color: var(--green); font-size: var(--small-size); }
+.prompt::before { content: '$ '; color: var(--muted); }
+.muted { color: var(--muted); }
+.green { color: var(--green); }
+.tag {
+  display: inline-block; font-size: var(--small-size); color: var(--green);
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: clamp(3px, 0.4vw, 5px) clamp(8px, 1vw, 12px);
+  white-space: nowrap;
+}
+.card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+  padding: clamp(16px, 2.5vw, 24px);
+}
+.accent-line { border-left: 3px solid var(--green); padding-left: clamp(12px, 1.5vw, 20px); }
+.number {
+  font-weight: 700; font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  color: var(--green); line-height: 1; opacity: 0.7;
+}
+/* Grid layouts */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--content-gap); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--content-gap); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--content-gap); }
+@media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+/* ===========================================
+   ANIMATIONS — Intersection Observer driven
+   =========================================== */
+.reveal {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.5s cubic-bezier(.2,.8,.2,1), transform 0.5s cubic-bezier(.2,.8,.2,1);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.reveal:nth-child(1) { transition-delay: 0.05s; }
+.reveal:nth-child(2) { transition-delay: 0.15s; }
+.reveal:nth-child(3) { transition-delay: 0.25s; }
+.reveal:nth-child(4) { transition-delay: 0.35s; }
+.reveal:nth-child(5) { transition-delay: 0.45s; }
+.reveal:nth-child(6) { transition-delay: 0.55s; }
+.reveal:nth-child(7) { transition-delay: 0.65s; }
+.reveal:nth-child(8) { transition-delay: 0.75s; }
+.cursor-blink::after {
+  content: '█'; color: var(--green); animation: blink 1s steps(1) infinite; margin-left: 2px;
+}
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px var(--green-glow); }
+  50% { box-shadow: 0 0 20px var(--green-glow), 0 0 40px var(--green-glow); }
+}
+.glow-pulse { animation: pulse-glow 3s ease-in-out infinite; }
+
+/* ===========================================
+   NAVIGATION
+   =========================================== */
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px; background: var(--green);
+  z-index: 10000; transition: width 0.3s ease; box-shadow: 0 0 10px var(--green-glow);
+}
+.nav-dots {
+  position: fixed; right: clamp(12px, 2vw, 20px); top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 10px; z-index: 10000;
+}
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--muted);
+  cursor: pointer; transition: background 0.3s, transform 0.3s; border: none;
+}
+.nav-dot.active { background: var(--green); transform: scale(1.5); box-shadow: 0 0 8px var(--green-glow); }
+.keyboard-hint {
+  position: fixed; bottom: clamp(8px, 1.5vh, 16px); left: 50%; transform: translateX(-50%);
+  font-size: var(--small-size); color: var(--muted); z-index: 10000; opacity: 0.6;
+}
+
+/* ===========================================
+   REDUCED MOTION
+   =========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+  body::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<nav class="nav-dots" id="navDots"></nav>
+<div class="keyboard-hint">▲▼ or scroll to navigate · Space for next</div>
+
+<!-- ================================================================
+     SLIDE 1 — Cover
+     ================================================================ -->
+<section class="slide" id="s1">
+  <div class="grid-bg"></div>
+  <div class="glow-accent" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="slide-content" style="align-items:center;text-align:center;position:relative;z-index:1">
+    <div class="prompt reveal">npx create-next-app cyber-snake<span class="cursor-blink"></span></div>
+    <div style="height:clamp(16px,3vh,28px)"></div>
+    <h1 class="reveal">$ cyber-snake</h1>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <p class="reveal muted" style="max-width:600px;font-size:var(--body-size);line-height:1.5">
+      A cyber-cartoon snake arcade — polished frontend engineering with Next.js, React, TypeScript, 4 themes, and full mobile support.
+    </p>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="reveal" style="display:flex;gap:clamp(8px,1.5vw,16px);flex-wrap:wrap;justify-content:center">
+      <span class="tag">shadcn/ui</span><span class="tag">Motion</span><span class="tag">Zustand</span>
+      <span class="tag">4 themes</span><span class="tag">i18n EN/中文</span><span class="tag">open source</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 2 — What is Cyber Snake
+     ================================================================ -->
+<section class="slide" id="s2">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ cat README.md | head -3</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">What is Cyber Snake</h2>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="number">01</div>
+        <h3 style="margin:clamp(8px,1vh,12px) 0">Modern Snake</h3>
+        <p class="muted" style="font-size:var(--small-size);line-height:1.5">A complete web-based snake arcade. Not a demo — a polished product with 4 themes, bilingual UI, and full mobile support.</p>
+      </div>
+      <div class="card reveal">
+        <div class="number">02</div>
+        <h3 style="margin:clamp(8px,1vh,12px) 0">Production Grade</h3>
+        <p class="muted" style="font-size:var(--small-size);line-height:1.5">Built with Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Motion, and Zustand — a showcase of modern frontend engineering.</p>
+      </div>
+      <div class="card reveal">
+        <div class="number">03</div>
+        <h3 style="margin:clamp(8px,1vh,12px) 0">Delightful UX</h3>
+        <p class="muted" style="font-size:var(--small-size);line-height:1.5">Smooth animations, reduced-motion respect, theme persistence, FOUC prevention, high-score tracking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 3 — How to Play
+     ================================================================ -->
+<section class="slide" id="s3">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ cat GAMEPLAY.md</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">How to Play</h2>
+    <p class="reveal muted" style="margin-top:clamp(8px,1vh,12px);font-size:var(--small-size)">Eat. Grow. Wrap. Think ahead.</p>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <!-- CORE RULE -->
+    <div class="card reveal accent-line" style="margin-bottom:clamp(12px,2vh,20px);background:var(--bg-elevated);border-color:rgba(57,211,83,0.2)">
+      <span class="green" style="font-weight:700;font-size:var(--small-size);letter-spacing:0.1em">// CORE RULE</span>
+      <p class="muted" style="margin-top:6px;font-size:var(--small-size);line-height:1.5">Eat food to grow and score points. But every bite makes the snake longer — and harder to control.</p>
+    </div>
+    <!-- 4 Rules -->
+    <div class="grid-2">
+      <div class="reveal accent-line" style="padding:clamp(8px,1.2vw,12px) clamp(12px,1.5vw,20px)">
+        <span class="green" style="font-weight:700">01&nbsp;&nbsp;Eat Food</span>
+        <span class="muted" style="font-size:var(--small-size)"> — Yellow food gives points. Each bite grows the snake.</span>
+      </div>
+      <div class="reveal accent-line" style="padding:clamp(8px,1.2vw,12px) clamp(12px,1.5vw,20px)">
+        <span class="green" style="font-weight:700">02&nbsp;&nbsp;Avoid Tail</span>
+        <span class="muted" style="font-size:var(--small-size)"> — Don't crash into yourself. One wrong turn ends the game.</span>
+      </div>
+      <div class="reveal accent-line" style="padding:clamp(8px,1.2vw,12px) clamp(12px,1.5vw,20px)">
+        <span class="green" style="font-weight:700">03&nbsp;&nbsp;Wrap Walls</span>
+        <span class="muted" style="font-size:var(--small-size)"> — Exit one side, enter the other. No dead ends.</span>
+      </div>
+      <div class="reveal accent-line" style="padding:clamp(8px,1.2vw,12px) clamp(12px,1.5vw,20px)">
+        <span class="green" style="font-weight:700">04&nbsp;&nbsp;No U-Turn</span>
+        <span class="muted" style="font-size:var(--small-size)"> — No instant 180° reverse. Think ahead.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 4 — Control Experience
+     ================================================================ -->
+<section class="slide" id="s4">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ ls /dev/input/</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">Control Experience</h2>
+    <p class="reveal muted" style="margin-top:clamp(8px,1vh,12px);font-size:var(--small-size)">// One snake. Three ways to move.</p>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="grid-3">
+      <div class="card reveal"><div class="number" style="font-size:clamp(1.2rem,2vw,1.6rem)">⌨</div><h3 style="margin:clamp(6px,1vh,10px) 0">Keyboard</h3><p class="muted" style="font-size:var(--small-size)">Arrow Keys / W A S D<br>Desktop friendly</p></div>
+      <div class="card reveal"><div class="number" style="font-size:clamp(1.2rem,2vw,1.6rem)">👆</div><h3 style="margin:clamp(6px,1vh,10px) 0">Touch Swipe</h3><p class="muted" style="font-size:var(--small-size)">Swipe direction<br>Mobile & tablet</p></div>
+      <div class="card reveal"><div class="number" style="font-size:clamp(1.2rem,2vw,1.6rem)">🎮</div><h3 style="margin:clamp(6px,1vh,10px) 0">D-Pad</h3><p class="muted" style="font-size:var(--small-size)">3×3 direction pad<br>Tap to turn</p></div>
+    </div>
+    <div class="reveal muted" style="margin-top:clamp(16px,3vh,28px);text-align:center;font-size:var(--small-size)">
+      <span class="green">$</span> Desktop, mobile, and touch-first — all powered by the same TypeScript engine.
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 5 — Theme System
+     ================================================================ -->
+<section class="slide" id="s5">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ ls themes/</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">4 Built-in Themes</h2>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="grid-4">
+      <div class="card reveal"><span class="green" style="font-size:var(--small-size);font-weight:700">neon</span><div style="margin-top:clamp(8px,1vh,12px);display:flex;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#39ff14;box-shadow:0 0 6px #39ff1488"></span><span style="width:12px;height:12px;border-radius:50%;background:#ff6bcb"></span><span style="width:12px;height:12px;border-radius:50%;background:#00d4ff"></span></div><p class="muted" style="font-size:0.7rem;margin-top:8px;line-height:1.4">Dark arcade floor, neon green snake, glowing food.</p></div>
+      <div class="card reveal"><span class="green" style="font-size:var(--small-size);font-weight:700">apple</span><div style="margin-top:clamp(8px,1vh,12px);display:flex;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#f5f5f7;border:1px solid #ddd"></span><span style="width:12px;height:12px;border-radius:50%;background:#86868b"></span><span style="width:12px;height:12px;border-radius:50%;background:#0071e3"></span></div><p class="muted" style="font-size:0.7rem;margin-top:8px;line-height:1.4">Clean, minimal, soft gradients. iPhone-era elegance.</p></div>
+      <div class="card reveal"><span class="green" style="font-size:var(--small-size);font-weight:700">cursor</span><div style="margin-top:clamp(8px,1vh,12px);display:flex;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#cc785c"></span><span style="width:12px;height:12px;border-radius:50%;background:#5db8a6"></span><span style="width:12px;height:12px;border-radius:50%;background:#3d3d3a"></span></div><p class="muted" style="font-size:0.7rem;margin-top:8px;line-height:1.4">AI-native dark theme, warm coral accents. Built for Claude Code.</p></div>
+      <div class="card reveal"><span class="green" style="font-size:var(--small-size);font-weight:700">anthropic</span><div style="margin-top:clamp(8px,1vh,12px);display:flex;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#cc785c"></span><span style="width:12px;height:12px;border-radius:50%;background:#faf9f5;border:1px solid #e6dfd8"></span><span style="width:12px;height:12px;border-radius:50%;background:#141413"></span></div><p class="muted" style="font-size:0.7rem;margin-top:8px;line-height:1.4">Warm cream canvas, serif-inspired. Claude brand aesthetic.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 6 — Product Details
+     ================================================================ -->
+<section class="slide" id="s6">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ cat package.json | grep features</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">Product Details</h2>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="grid-3">
+      <div class="card reveal"><span class="green" style="font-weight:700">💾 High Score</span><p class="muted" style="font-size:var(--small-size);margin-top:6px">localStorage persistence across sessions</p></div>
+      <div class="card reveal"><span class="green" style="font-weight:700">🌐 Bilingual</span><p class="muted" style="font-size:var(--small-size);margin-top:6px">EN / 中文 toggle with persistence</p></div>
+      <div class="card reveal"><span class="green" style="font-weight:700">🎨 Theme Persist</span><p class="muted" style="font-size:var(--small-size);margin-top:6px">No FOUC on page reload</p></div>
+      <div class="card reveal"><span class="green" style="font-weight:700">♿ A11y</span><p class="muted" style="font-size:var(--small-size);margin-top:6px">Respects prefers-reduced-motion</p></div>
+      <div class="card reveal"><span class="green" style="font-weight:700">📱 Responsive</span><p class="muted" style="font-size:var(--small-size);margin-top:6px">Mobile / tablet / desktop ready</p></div>
+      <div class="card reveal"><span class="green" style="font-weight:700">🎯 Difficulty</span><p class="muted" style="font-size:var(--small-size);margin-top:6px">Easy / Medium / Hard modes</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 7 — Architecture
+     ================================================================ -->
+<section class="slide" id="s7">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ tree src/ --depth 2</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">Three-Layer Architecture</h2>
+    <p class="reveal muted" style="margin-top:clamp(8px,1vh,12px);font-size:var(--small-size)">// Game engine is pure TypeScript — fully decoupled from UI</p>
+    <div style="height:clamp(24px,4vh,36px)"></div>
+    <div style="display:flex;flex-direction:column;gap:clamp(12px,2vh,20px)">
+      <div class="card reveal accent-line"><span class="green" style="font-weight:700">UI Layer</span><span class="muted" style="font-size:var(--small-size);margin-left:clamp(8px,1.5vw,16px)">React components · hooks · shadcn/ui · Motion · Tailwind</span></div>
+      <div class="reveal muted" style="text-align:center;font-size:clamp(1rem,1.5vw,1.3rem);padding:4px 0">│</div>
+      <div class="card reveal accent-line"><span class="green" style="font-weight:700">State Layer</span><span class="muted" style="font-size:var(--small-size);margin-left:clamp(8px,1.5vw,16px)">Zustand store — game state · theme · language · difficulty · high scores</span></div>
+      <div class="reveal muted" style="text-align:center;font-size:clamp(1rem,1.5vw,1.3rem);padding:4px 0">│</div>
+      <div class="card reveal accent-line"><span class="green" style="font-weight:700">Engine Layer</span><span class="muted" style="font-size:var(--small-size);margin-left:clamp(8px,1.5vw,16px)">Pure TypeScript — snake logic · collision detection · food spawning · scoring</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 8 — Tech Stack
+     ================================================================ -->
+<section class="slide" id="s8">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ cat package.json | grep dependencies</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">Tech Inventory</h2>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="grid-4">
+      <div class="card reveal" style="text-align:center"><span class="green" style="font-weight:700;font-size:var(--h3-size)">▲</span><p style="margin-top:8px;font-size:var(--small-size)">Next.js</p></div>
+      <div class="card reveal" style="text-align:center"><span class="green" style="font-weight:700;font-size:var(--h3-size)">⚛</span><p style="margin-top:8px;font-size:var(--small-size)">React</p></div>
+      <div class="card reveal" style="text-align:center"><span style="color:#3178c6;font-weight:700;font-size:var(--h3-size)">TS</span><p style="margin-top:8px;font-size:var(--small-size)">TypeScript</p></div>
+      <div class="card reveal" style="text-align:center"><span style="color:#38bdf8;font-weight:700;font-size:var(--h3-size)">◇</span><p style="margin-top:8px;font-size:var(--small-size)">Tailwind</p></div>
+      <div class="card reveal" style="text-align:center"><span class="green" style="font-weight:700;font-size:var(--h3-size)">□</span><p style="margin-top:8px;font-size:var(--small-size)">shadcn/ui</p></div>
+      <div class="card reveal" style="text-align:center"><span style="color:#cc348d;font-weight:700;font-size:var(--h3-size)">●</span><p style="margin-top:8px;font-size:var(--small-size)">Motion</p></div>
+      <div class="card reveal" style="text-align:center"><span style="color:#ffc700;font-weight:700;font-size:var(--h3-size)">◆</span><p style="margin-top:8px;font-size:var(--small-size)">Zustand</p></div>
+      <div class="card reveal" style="text-align:center"><span style="color:#a570ff;font-weight:700;font-size:var(--h3-size)">◇</span><p style="margin-top:8px;font-size:var(--small-size)">lucide-react</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 9 — Why This Matters
+     ================================================================ -->
+<section class="slide" id="s9">
+  <div class="grid-bg"></div>
+  <div class="slide-content" style="position:relative;z-index:1">
+    <div class="prompt reveal">$ git log --oneline | wc -l</div>
+    <div style="height:clamp(12px,2vh,20px)"></div>
+    <h2 class="reveal">Why This Matters</h2>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <div class="grid-3">
+      <div class="card reveal"><div class="number">🏆</div><h3 style="margin:clamp(8px,1vh,12px) 0">Small Game,<br>Big Engineering</h3><p class="muted" style="font-size:var(--small-size);line-height:1.5">A snake game that demonstrates systematic frontend thinking — architecture, state, i18n, a11y, responsive.</p></div>
+      <div class="card reveal"><div class="number">🔧</div><h3 style="margin:clamp(8px,1vh,12px) 0">AI Agent +<br>Productization</h3><p class="muted" style="font-size:var(--small-size);line-height:1.5">Built with AI-assisted development, refined with DESIGN.md constraints and review workflow.</p></div>
+      <div class="card reveal"><div class="number">📖</div><h3 style="margin:clamp(8px,1vh,12px) 0">Learnable,<br>Forkable</h3><p class="muted" style="font-size:var(--small-size);line-height:1.5">Open source, well-structured, documented. A reference for complete frontend product development.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 10 — Try It Now
+     ================================================================ -->
+<section class="slide" id="s10">
+  <div class="grid-bg"></div>
+  <div class="glow-accent" style="top:50%;left:50%;transform:translate(-50%,-50%);width:350px;height:350px"></div>
+  <div class="slide-content" style="align-items:center;text-align:center;position:relative;z-index:1">
+    <div class="prompt reveal">$ open https://cyber-snake-psi.vercel.app</div>
+    <div style="height:clamp(20px,3vh,32px)"></div>
+    <h1 class="reveal" style="font-size:clamp(1.8rem,5vw,3.5rem)">Play. Inspect. Fork. Improve.</h1>
+    <p class="reveal muted" style="margin-top:clamp(12px,2vh,20px);font-size:var(--body-size);max-width:600px">Cyber Snake is open source and deployed — try it now.</p>
+    <div style="height:clamp(24px,4vh,40px)"></div>
+    <div class="reveal" style="display:flex;gap:clamp(12px,2vw,24px);flex-wrap:wrap;justify-content:center">
+      <a href="https://cyber-snake-psi.vercel.app" target="_blank" rel="noopener" class="card glow-pulse" style="text-decoration:none;color:var(--bg);background:var(--green);border:none;font-weight:700;font-size:var(--body-size);padding:clamp(12px,2vw,18px) clamp(20px,3vw,32px);border-radius:6px;display:inline-block">▶ cyber-snake.vercel.app</a>
+      <a href="https://github.com/Caesar2333/Cyber-Snake" target="_blank" rel="noopener" class="card" style="text-decoration:none;color:var(--green);border-color:var(--green);font-weight:500;font-size:var(--body-size);padding:clamp(12px,2vw,18px) clamp(20px,3vw,32px);border-radius:6px;display:inline-block">⌘ github.com/Caesar2333/Cyber-Snake</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     PRESENTATION CONTROLLER
+     ================================================================ -->
+<script>
+class SlidePresentation {
+  constructor() {
+    this.slides = document.querySelectorAll('.slide');
+    this.total = this.slides.length;
+    this.current = 0;
+    this.progressBar = document.getElementById('progressBar');
+    this.navDots = document.getElementById('navDots');
+    this.setupIntersectionObserver();
+    this.setupKeyboardNav();
+    this.setupWheelNav();
+    this.setupTouchNav();
+    this.setupNavDots();
+    this.updateProgress();
+  }
+
+  setupIntersectionObserver() {
+    const opts = { threshold: 0.5 };
+    this.observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          this.current = Array.from(this.slides).indexOf(entry.target);
+          this.updateProgress();
+        }
+      });
+    }, opts);
+    this.slides.forEach(s => this.observer.observe(s));
+  }
+
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        this.goTo(Math.min(this.total - 1, this.current + 1));
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        this.goTo(Math.max(0, this.current - 1));
+      } else if (e.key === 'PageDown') {
+        e.preventDefault();
+        this.goTo(Math.min(this.total - 1, this.current + 1));
+      } else if (e.key === 'PageUp') {
+        e.preventDefault();
+        this.goTo(Math.max(0, this.current - 1));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        this.goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        this.goTo(this.total - 1);
+      }
+    });
+  }
+
+  setupWheelNav() {
+    let wheelTimeout;
+    document.addEventListener('wheel', (e) => {
+      clearTimeout(wheelTimeout);
+      wheelTimeout = setTimeout(() => {
+        if (e.deltaY > 30) this.goTo(Math.min(this.total - 1, this.current + 1));
+        else if (e.deltaY < -30) this.goTo(Math.max(0, this.current - 1));
+      }, 100);
+    }, { passive: true });
+  }
+
+  setupTouchNav() {
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) this.goTo(Math.min(this.total - 1, this.current + 1));
+        else this.goTo(Math.max(0, this.current - 1));
+      }
+    });
+  }
+
+  setupNavDots() {
+    const container = this.navDots;
+    container.innerHTML = '';
+    for (let i = 0; i < this.total; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'nav-dot';
+      dot.setAttribute('aria-label', `Slide ${i + 1}`);
+      dot.addEventListener('click', () => this.goTo(i));
+      container.appendChild(dot);
+    }
+  }
+
+  updateProgress() {
+    const pct = ((this.current) / Math.max(1, this.total - 1)) * 100;
+    this.progressBar.style.width = pct + '%';
+    const dots = this.navDots.querySelectorAll('.nav-dot');
+    dots.forEach((d, i) => d.classList.toggle('active', i === this.current));
+  }
+
+  goTo(index) {
+    if (index < 0 || index >= this.total) return;
+    this.slides[index].scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+new SlidePresentation();
+</script>
+</body>
+</html>

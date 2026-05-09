@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Cyber Snake",
   description: "A modern responsive Snake game built with Next.js.",
+  icons: {
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>",
+  },
 };
 
 export default function RootLayout({
@@ -31,6 +34,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+          rel="stylesheet"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem("snake-theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})()`,
